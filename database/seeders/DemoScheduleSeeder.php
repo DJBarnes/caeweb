@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\CalendarEvent;
 use App\Models\CeasRoom;
 use App\Models\User;
+use App\Support\Calendars;
 use App\Support\Occurrences;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
@@ -17,6 +18,8 @@ use Illuminate\Database\Seeder;
  * saving change for part of the year, and some shifts end after midnight.
  * One lecture has a week where it was moved to another room, and one where
  * it was cancelled, to show edited and deleted occurrences.
+ *
+ * mt_srand() makes the room timetables the same after every reset.
  */
 class DemoScheduleSeeder extends Seeder
 {
@@ -29,25 +32,94 @@ class DemoScheduleSeeder extends Seeder
         $this->staff();
     }
 
+    /** Monday/Wednesday/Friday classes: 50 minutes, on the hour. */
+    private const MWF_SLOTS = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'];
+
+    /** Tuesday/Thursday classes: 80 minutes. */
+    private const TR_SLOTS = ['08:00', '09:30', '11:00', '12:30', '14:00', '15:30', '17:00'];
+
+    private const COURSES = ['CS 1110', 'CS 2230', 'CS 3310', 'ECE 2210', 'ECE 3570', 'ME 2580', 'ME 3600', 'CE 2100', 'CE 3300',
+        'IEE 3700', 'CHEG 2600', 'AE 3130', 'PAPR 3040', 'MATH 1220', 'MATH 2720', 'PHYS 2050', 'EDMM 2700', 'CS 4430'];
+
+    private const EVENTS = ['Study group', 'Robotics club', 'SWE meeting', 'Tutoring', 'Senior design team', 'Faculty meeting',
+        'Interviews', 'Advising', 'Exam review', 'Workshop'];
+
+    private const HOSTS = ['Dr. Sample', 'Prof. Example', 'Dr. Demo', 'Dr. Placeholder', 'Prof. Test', 'Dr. Mock', 'CAE Center'];
+
+    /**
+     * Fill every room's week like a semester timetable: weekly classes of
+     * 50 minutes (MWF), 80 minutes (TR) and 150 minutes (labs and evening
+     * classes), with some free slots. About 70% of 8:00-22:00 is booked.
+     * Each room's choices come from a fixed seed, so the demo looks the same
+     * after every reset.
+     */
     private function rooms(): void
     {
-        $lecture = $this->room('classrooms', 'C-122', 'CS 1110 Lecture', -56, '09:00', '09:50', 'FREQ=WEEKLY;BYDAY=MO,WE,FR', host: 'Dr. Sample');
-        // This week's Wednesday lecture moved to C-136 at 10:00; Friday's is cancelled.
+        foreach (CeasRoom::orderBy('type')->orderBy('name')->get() as $room) {
+            $this->fillRoom($room);
+        }
+
+        // This week's Wednesday 9:00 lecture in C-122 moved to C-136 at 10:00 (left free for it); Friday's is cancelled.
+        $lecture = CalendarEvent::in('classrooms')->where('Title', 'CS 1110 Lecture')->firstOrFail();
         $this->room('classrooms', 'C-136', 'CS 1110 Lecture (moved)', 2, '10:00', '10:50', host: 'Dr. Sample', series: $lecture, replaces: 2);
         $this->skip($lecture, 4);
+    }
 
-        $this->room('classrooms', 'C-123', 'ME 2580 Lab', -55, '13:00', '14:50', 'FREQ=WEEKLY;BYDAY=TU,TH', host: 'Prof. Example');
-        $this->room('classrooms', 'C-124', 'Statics', -56, '11:00', '12:15', 'FREQ=WEEKLY;BYDAY=MO,WE', host: 'Dr. Demo');
-        $this->room('classrooms', 'D-201', 'Senior Design Expo', 3, '18:00', '21:00', type: 2, host: 'CEAS');
-        $this->room('classrooms', 'C-141', 'Exam review', 1, '16:00', '17:30', type: 2, host: 'Tutoring Center');
+    private function fillRoom(CeasRoom $room): void
+    {
+        mt_srand(crc32($room->name));
+        $table = Calendars::tableForRoomType($room->type);
+        // Classrooms hold classes; breakout and special rooms mostly hold events.
+        $classes = in_array($room->type, [1, 2], true);
+        $fridayLab = mt_rand(1, 100) <= 40;
 
-        $this->room('computerclassrooms', 'C-220', 'AutoCAD Workshop', -55, '15:00', '16:30', 'FREQ=WEEKLY;BYDAY=TU', host: 'CAE Center');
-        $this->room('computerclassrooms', 'C-224', 'MATLAB Help Hours', -56, '12:00', '13:00', 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', host: 'CAE Center');
+        foreach (self::MWF_SLOTS as $time) {
+            if ($room->name === 'C-122' && $time === '09:00') {
+                $this->room($table, $room->name, 'CS 1110 Lecture', -56, '09:00', '09:50', 'FREQ=WEEKLY;BYDAY=MO,WE,FR', host: 'Dr. Sample');
 
-        $this->room('breakoutrooms', 'A-120', 'Study group', -54, '19:00', '21:00', 'FREQ=WEEKLY;BYDAY=WE', type: 2, host: 'Student');
-        $this->room('breakoutrooms', 'B-122', 'Robotics club', 3, '17:00', '19:00', type: 2, host: 'Robotics club');
+                continue;
+            }
+            if (mt_rand(1, 100) > 90) {
+                continue;
+            }
+            $days = 'MO,WE,FR';
+            // A Friday afternoon lab takes the place of the 13:00-15:00 Friday classes.
+            if ($fridayLab && $time >= '13:00' && $time <= '15:00') {
+                $days = 'MO,WE';
+            }
+            // Wednesday 10:00 in C-136 is left free for the moved lecture.
+            if ($room->name === 'C-136' && $time === '10:00') {
+                $days = 'MO,FR';
+            }
+            $this->booking($table, $room, $classes, 0, $time, 50, $days);
+        }
+        if ($fridayLab) {
+            $this->booking($table, $room, $classes, 4, '13:00', 150, 'FR', lab: true);
+        }
 
-        $this->room('specialrooms', 'C-135', 'Advisory board', 1, '08:30', '11:00', type: 2, host: 'Dean\'s office');
+        foreach (self::TR_SLOTS as $time) {
+            if (mt_rand(1, 100) <= 90) {
+                $this->booking($table, $room, $classes, 1, $time, 80, 'TU,TH');
+            }
+        }
+
+        // Evening classes and events, one night a week each.
+        foreach (['MO' => 0, 'TU' => 1, 'WE' => 2, 'TH' => 3, 'FR' => 4] as $day => $offset) {
+            if (mt_rand(1, 100) <= ($day === 'FR' ? 60 : 85)) {
+                $this->booking($table, $room, $classes && mt_rand(1, 100) <= 60, $offset, $offset % 2 ? '18:30' : '18:00', 150, $day, lab: false);
+            }
+        }
+    }
+
+    /** A weekly booking that started eight weeks ago (its first day is $offset days after that Monday). */
+    private function booking(string $table, CeasRoom $room, bool $class, int $offset, string $time, int $minutes, string $days, bool $lab = false): void
+    {
+        $end = CarbonImmutable::parse("2000-01-01 {$time}")->addMinutes($minutes)->format('H:i');
+        $title = $class
+            ? self::COURSES[mt_rand(0, count(self::COURSES) - 1)].($lab ? ' Lab' : '')
+            : self::EVENTS[mt_rand(0, count(self::EVENTS) - 1)];
+        $this->room($table, $room->name, $title, -56 + $offset, $time, $end, "FREQ=WEEKLY;BYDAY={$days}",
+            type: $class ? 1 : 2, host: self::HOSTS[mt_rand(0, count(self::HOSTS) - 1)]);
     }
 
     private function staff(): void
