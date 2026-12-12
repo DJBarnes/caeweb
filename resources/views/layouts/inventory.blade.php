@@ -108,7 +108,7 @@
   </div>
   <div id="footer-wrapper">
     <div id="footer">
-      <p><b>This is the footer.</b></p>
+      <p><b>This is the footer.</b> &middot; <a href="https://github.com/DJBarnes/caeweb">Source code</a> (AGPLv3)</p>
     </div>
   </div>
 </body>

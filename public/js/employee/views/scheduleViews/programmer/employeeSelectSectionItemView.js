@@ -44,8 +44,8 @@ EmployeeApp.module('ProgrammerScheduleTab', function (ProgrammerScheduleTab, App
         ProgrammerScheduleTab.employeeFilter.splice(empIndex,1);
       }
 
-      //Reload the shifts so only the toggled on employees are shown.
-      ProgrammerScheduleTab.schedule.calendar.refetchEvents();
+      //Reload the employee columns so only the toggled on employees are shown.
+      ProgrammerScheduleTab.schedule.refreshPeople();
     }
     
   });

@@ -17,12 +17,14 @@
   <script src="{{ asset('js/caeweb.js') }}"></script>
 @endif
 @if ($scheduler ?? false)
-  {{-- FullCalendar, in place of the Kendo UI Scheduler --}}
+  {{-- FullCalendar, in place of the Kendo UI Scheduler. The scheduler (premium) part is used under
+       the AGPLv3, which is why CAEWeb is AGPLv3 licensed. --}}
   <link rel="stylesheet" href="{{ asset('vendor/fullcalendar/skeleton.css') }}" />
   <link rel="stylesheet" href="{{ asset('vendor/fullcalendar/theme-classic.css') }}" />
   <link rel="stylesheet" href="{{ asset('vendor/fullcalendar/palette-classic.css') }}" />
   <link rel="stylesheet" href="{{ asset('css/scheduler.css') }}" />
   <script src="{{ asset('vendor/fullcalendar/fullcalendar.js') }}"></script>
+  <script src="{{ asset('vendor/fullcalendar/fullcalendar-scheduler.js') }}"></script>
   <script src="{{ asset('vendor/fullcalendar/theme-classic.js') }}"></script>
   <script src="{{ asset('js/scheduler.js') }}"></script>
 @endif

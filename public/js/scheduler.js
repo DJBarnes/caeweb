@@ -1,6 +1,8 @@
 //Shared code for the room and staff calendars. The original used the Kendo UI Scheduler, which is now a
-//commercial product; this uses FullCalendar (MIT licensed) with the same data: Start and End are Eastern
-//wall-clock times ("2026-12-14 09:00:00"), and repeating events have an RRULE in RecurrenceRule.
+//commercial product; this uses FullCalendar with its scheduler (resource) views, for the same columns per
+//room and per employee that Kendo's grouping gave. The scheduler is used under the AGPLv3 (see
+//schedulerLicenseKey). The data is the same: Start and End are Eastern wall-clock times
+//("2026-12-14 09:00:00"), and repeating events have an RRULE in RecurrenceRule.
 //
 //The server expands repeating events, so the calendars only ever see single occurrences. Each one carries
 //its event's id, and for a repeating event an "occurrence" key and the series' own SeriesStart/SeriesEnd.
@@ -18,6 +20,10 @@ var CAEScheduler = (function ($, _) {
   //Kendo's colors for the two kinds of room booking (the Attendee column).
   var ROOM_TYPES = {1: {name: 'Class', color: '#eeb111'}, 2: {name: 'Event', color: '#bc9b6a'}};
   var UNAVAILABLE_COLOR = '#AAAAAA';
+
+  //FullCalendar's scheduler is free for projects whose front end and back end are AGPLv3 open source,
+  //which CAEWeb is (https://github.com/DJBarnes/caeweb).
+  var LICENSE_KEY = 'AGPL-My-Frontend-And-Backend-Are-Open-Source';
 
   var editorTemplate = null;
 
@@ -40,15 +46,6 @@ var CAEScheduler = (function ($, _) {
 
   function minutesBetween(from, to) {
     return Math.round((wallMs(to) - wallMs(from)) / 60000);
-  }
-
-  //Today's date in Eastern time, "2026-12-14"
-  function today() {
-    return new Intl.DateTimeFormat('en-CA', {timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date());
-  }
-
-  function addDays(date, days) {
-    return addMinutes(date + ' 00:00:00', days * 1440).slice(0, 10);
   }
 
   //"9:05am" style, as the old event template showed times
@@ -410,22 +407,10 @@ var CAEScheduler = (function ($, _) {
 
   // ---- Room calendars ---------------------------------------------------------------------------
 
-  //One day, with a column per room, like Kendo's day view grouped by room. FullCalendar's free
-  //version has no resource columns, so each "day" column of a multi-day view stands for a room:
-  //column i is the date 2000-01-03 + i days, and the real date is kept in ctx.date.
-  var COLUMN_BASE = Date.UTC(2000, 0, 3);
-
-  function columnDate(index) {
-    return new Date(COLUMN_BASE + index * 86400000).toISOString().slice(0, 10);
-  }
-
-  function columnOf(date) {
-    return Math.floor((date.getTime() - COLUMN_BASE) / 86400000);
-  }
-
+  //One day with a column for each room, like Kendo's day view grouped by room.
   //options: el, url (e.g. '/roomschedule/api/classroom'), editable
   function roomCalendar(options) {
-    var ctx = {kind: 'room', url: options.url, editable: options.editable, date: today(), dayStart: '08:00', dayEnd: '22:00'};
+    var ctx = {kind: 'room', url: options.url, editable: options.editable, dayStart: '08:00', dayEnd: '22:00'};
     var $el = $(options.el).empty();
     var $toolbar = $('<div class="room-toolbar">' +
       '<button type="button" class="room-prev" title="Previous day">&#9664;</button>' +
@@ -437,86 +422,62 @@ var CAEScheduler = (function ($, _) {
       '<span style="background:' + ROOM_TYPES[2].color + '"></span>Event</span></div>').appendTo($el);
     var calendarEl = $('<div class="room-calendar"></div>').appendTo($el)[0];
 
-    var showDate = function (date) {
-      ctx.date = date;
-      $toolbar.find('.room-date').text(new Date(wallMs(date + ' 12:00:00')).toLocaleDateString('en-US',
-        {timeZone: 'UTC', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'}));
-      $toolbar.find('.room-date-picker').val(date);
-      if (ctx.calendar) {
-        ctx.calendar.refetchEvents();
-      }
+    var date = function () {
+      return ctx.calendar.formatIso(ctx.calendar.getDate(), true);
     };
-    $toolbar.find('.room-prev').on('click', function () { showDate(addDays(ctx.date, -1)); });
-    $toolbar.find('.room-next').on('click', function () { showDate(addDays(ctx.date, 1)); });
-    $toolbar.find('.room-today').on('click', function () { showDate(today()); });
-    $toolbar.find('.room-date-picker').datepicker({dateFormat: 'yy-mm-dd', onSelect: function (date) { showDate(date); }});
-    showDate(ctx.date);
+    var go = function (newDate) {
+      ctx.calendar.gotoDate(newDate);
+    };
+    $toolbar.find('.room-prev').on('click', function () { ctx.calendar.prev(); });
+    $toolbar.find('.room-next').on('click', function () { ctx.calendar.next(); });
+    $toolbar.find('.room-today').on('click', function () { ctx.calendar.today(); });
+    $toolbar.find('.room-date-picker').datepicker({dateFormat: 'yy-mm-dd', onSelect: go});
 
     ctx.refresh = function () { ctx.calendar.refetchEvents(); };
 
     $.getJSON(options.url + '/rooms', function (rooms) {
       ctx.rooms = rooms;
-      var roomIndex = {};
-      _.each(rooms, function (room, index) { roomIndex[room.id] = index; });
-
-      //The wall-clock time of a column position, on the real date being shown.
-      var realTime = function (isoString) {
-        return ctx.date + ' ' + isoString.slice(11, 19);
-      };
 
       ctx.calendar = new FullCalendar.Calendar(calendarEl, {
-        timeZone: 'UTC',
-        initialDate: columnDate(0),
-        initialView: 'rooms',
-        views: {rooms: {type: 'timeGrid', duration: {days: rooms.length}}},
+        schedulerLicenseKey: LICENSE_KEY,
+        timeZone: ZONE,
+        initialView: 'resourceTimeGridDay',
         headerToolbar: false,
         allDaySlot: false,
         slotMinTime: ctx.dayStart,
         slotMaxTime: ctx.dayEnd,
         height: 970,
         expandRows: true,
+        nowIndicator: true,
         editable: ctx.editable,
         selectable: ctx.editable,
         selectMirror: true,
-        dayHeaderContent: function (arg) {
-          var room = rooms[columnOf(arg.date)];
-          return room ? room.name : '';
-        },
-        //The header's hidden label for screen readers says the column's date; make it the room too.
-        dayHeaderDidMount: function (arg) {
-          var room = rooms[columnOf(arg.date)], label = arg.el.firstElementChild;
-          if (room && label && !label.hasAttribute('aria-hidden')) {
-            label.textContent = room.name;
-          }
-        },
-        //A booking stays in one room column.
-        selectAllow: function (span) {
-          return columnOf(span.start) === columnOf(new Date(span.end.getTime() - 1));
-        },
-        eventAllow: function (span) {
-          return columnOf(span.start) === columnOf(new Date(span.end.getTime() - 1));
+        resourceOrder: 'order',
+        resources: _.map(rooms, function (room, index) {
+          return {id: String(room.id), title: room.name, order: index};
+        }),
+        //Show the date being viewed in the toolbar.
+        datesSet: function () {
+          var shown = date();
+          $toolbar.find('.room-date').text(new Date(wallMs(shown + ' 12:00:00')).toLocaleDateString('en-US',
+            {timeZone: 'UTC', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'}));
+          $toolbar.find('.room-date-picker').val(shown);
         },
         events: function (info, success, failure) {
-          $.getJSON(options.url, {start: ctx.date, end: addDays(ctx.date, 1)}).done(function (entries) {
-            success(_.compact(_.map(entries, function (entry) {
-              var column = roomIndex[entry.RoomId];
-              if (column === undefined) {
-                return null;
-              }
-              var day = columnDate(column);
-              //Bookings from before the same-day rule are cut off at midnight.
-              var end = entry.End.slice(0, 10) === entry.Start.slice(0, 10) ? entry.End.slice(11) : '23:59:59';
+          $.getJSON(options.url, {start: info.startStr, end: info.endStr}).done(function (entries) {
+            success(_.map(entries, function (entry) {
               var type = ROOM_TYPES[entry.Attendee] || ROOM_TYPES[1];
               return {
                 id: entry.id + (entry.occurrence ? '@' + entry.occurrence : ''),
+                resourceId: String(entry.RoomId),
                 title: entry.Title,
-                start: day + 'T' + entry.Start.slice(11),
-                end: day + 'T' + end,
+                start: entry.Start.replace(' ', 'T'),
+                end: entry.End.replace(' ', 'T'),
                 color: type.color,
                 contrastColor: '#331900',
                 extendedProps: {entry: entry}
               };
-            })));
+            }));
           }).fail(function () { failure(new Error('Could not load the schedule.')); });
         },
         eventContent: function (arg) {
@@ -536,18 +497,22 @@ var CAEScheduler = (function ($, _) {
         },
         select: function (info) {
           ctx.calendar.unselect();
-          addEntry(ctx, {Title: '', RoomId: rooms[columnOf(info.start)].id, Attendee: 1, Host: '',
-            Start: realTime(info.startStr), End: realTime(info.endStr), RecurrenceRule: ''});
+          addEntry(ctx, {Title: '', RoomId: Number(info.resource.id), Attendee: 1, Host: '',
+            Start: wall(info.startStr), End: wall(info.endStr), RecurrenceRule: ''});
         },
         eventClick: function (info) {
           editEntry(ctx, info.event.extendedProps.entry);
         },
+        //Dragging a booking to another room's column moves it to that room.
         eventDrop: function (info) {
-          moveEntry(ctx, info, {Start: realTime(info.event.startStr), End: realTime(info.event.endStr),
-            RoomId: rooms[columnOf(info.event.start)].id});
+          var changes = {Start: wall(info.event.startStr), End: wall(info.event.endStr)};
+          if (info.newResource) {
+            changes.RoomId = Number(info.newResource.id);
+          }
+          moveEntry(ctx, info, changes);
         },
         eventResize: function (info) {
-          moveEntry(ctx, info, {Start: realTime(info.event.startStr), End: realTime(info.event.endStr)});
+          moveEntry(ctx, info, {Start: wall(info.event.startStr), End: wall(info.event.endStr)});
         }
       });
       ctx.calendar.render();
@@ -558,16 +523,19 @@ var CAEScheduler = (function ($, _) {
 
   // ---- Staff calendars --------------------------------------------------------------------------
 
-  //A day or week of shifts, colored by employee. A day runs from 07:00 to 02:00, so a shift that ends
-  //after midnight shows as one block on the day it starts.
+  //A day or week of shifts with a column for each employee, like Kendo's views grouped by employee (the
+  //week view by date, then employee). A day runs from 07:00 to 02:00, so a shift that ends after
+  //midnight shows as one block on the day it starts.
   //options: el, url, people (with id, fullname, schedule_color), editable, defaultUntil (date or null),
-  //isShown(employeeId), onHours({employeeId: 'HH:MM'}) with each person's hours in the days shown.
+  //isShown(employeeId) for the employee toggles, onHours({employeeId: 'HH:MM'}) with each person's
+  //hours in the days shown.
   function staffCalendar(options) {
     var ctx = {kind: 'staff', url: options.url, editable: options.editable, people: options.people,
       defaultUntil: options.defaultUntil};
-    var people = _.indexBy(options.people, 'id');
 
+    //Reload the columns after an employee is toggled on or off.
     ctx.refresh = function () { ctx.calendar.refetchEvents(); };
+    ctx.refreshPeople = function () { ctx.calendar.refetchResources(); };
 
     var hoursText = function (ms) {
       var minutes = Math.round(ms / 60000);
@@ -576,9 +544,12 @@ var CAEScheduler = (function ($, _) {
     };
 
     ctx.calendar = new FullCalendar.Calendar(options.el, {
+      schedulerLicenseKey: LICENSE_KEY,
       timeZone: ZONE,
-      initialView: 'timeGridWeek',
-      headerToolbar: {left: 'prev,next today', center: 'title', right: 'timeGridDay,timeGridWeek'},
+      initialView: 'resourceTimeGridWeek',
+      headerToolbar: {left: 'prev,next today', center: 'title', right: 'resourceTimeGridDay,resourceTimeGridWeek'},
+      buttonText: {resourceTimeGridDay: 'Day', resourceTimeGridWeek: 'Week'},
+      views: {resourceTimeGridWeek: {datesAboveResources: true}},
       allDaySlot: false,
       slotMinTime: '07:00',
       slotMaxTime: '26:00',
@@ -590,20 +561,41 @@ var CAEScheduler = (function ($, _) {
       editable: ctx.editable,
       selectable: ctx.editable,
       selectMirror: true,
+      resourceOrder: 'order',
+      resources: function (info, success) {
+        success(_.compact(_.map(options.people, function (person, index) {
+          return options.isShown(person.id) ? {id: String(person.id), title: person.fullname, order: index,
+            eventColor: person.schedule_color} : null;
+        })));
+      },
+      //As in the original's Kendo patch: just the first name, turned on its side (.usernameHeader in
+      //employee.css), so a week of columns fits on the page.
+      resourceDayHeaderContent: function (arg) {
+        return {html: '<div class="usernameHeader">' + _.escape(arg.resource.title.split(' ')[0]) + '</div>'};
+      },
+      //A thin bar in the employee's color under their name.
+      resourceDayHeaderDidMount: function (arg) {
+        var person = _.findWhere(options.people, {id: Number(arg.resource.id)});
+        if (person) {
+          arg.el.style.borderBottom = '4px solid ' + person.schedule_color;
+        }
+      },
       events: function (info, success, failure) {
         $.getJSON(options.url, {start: info.startStr, end: info.endStr}).done(function (entries) {
           success(_.map(entries, function (entry) {
-            var person = people[entry.Employee] || {fullname: 'Unknown', schedule_color: '#888888'};
             var unavailable = Number(entry.Availability) === 1;
-            return {
+            var event = {
               id: entry.id + (entry.occurrence ? '@' + entry.occurrence : ''),
-              title: person.fullname,
+              resourceId: String(entry.Employee),
+              title: '',
               start: entry.Start.replace(' ', 'T'),
               end: entry.End.replace(' ', 'T'),
-              color: unavailable ? UNAVAILABLE_COLOR : person.schedule_color,
-              display: options.isShown(entry.Employee) ? 'auto' : 'none',
               extendedProps: {entry: entry}
             };
+            if (unavailable) {
+              event.color = UNAVAILABLE_COLOR;
+            }
+            return event;
           }));
         }).fail(function () { failure(new Error('Could not load the schedule.')); });
       },
@@ -613,7 +605,8 @@ var CAEScheduler = (function ($, _) {
         if (!entry) {
           return true;
         }
-        var name = arg.event.title + (Number(entry.Availability) === 1 ? ' (unavailable)' : '');
+        var person = _.findWhere(options.people, {id: Number(entry.Employee)}) || {fullname: 'Unknown'};
+        var name = Number(entry.Availability) === 1 ? 'Unavailable' : person.fullname;
         return {html: '<div class="employee-template">' + shortTime(entry.Start) + '<br />' + _.escape(name) +
           '<br />' + shortTime(entry.End) + '</div>'};
       },
@@ -633,18 +626,19 @@ var CAEScheduler = (function ($, _) {
       },
       select: function (info) {
         ctx.calendar.unselect();
-        var first = _.find(options.people, function (person) { return options.isShown(person.id); }) || options.people[0];
-        if (!first) {
-          alert('There is nobody on this schedule yet.');
-          return;
-        }
-        addEntry(ctx, {Title: '', Employee: first.id, Availability: 0, Start: wall(info.startStr), End: wall(info.endStr), RecurrenceRule: ''});
+        addEntry(ctx, {Title: '', Employee: Number(info.resource.id), Availability: 0,
+          Start: wall(info.startStr), End: wall(info.endStr), RecurrenceRule: ''});
       },
       eventClick: function (info) {
         editEntry(ctx, info.event.extendedProps.entry);
       },
+      //Dragging a shift to another employee's column gives it to them.
       eventDrop: function (info) {
-        moveEntry(ctx, info, {Start: wall(info.event.startStr), End: wall(info.event.endStr)});
+        var changes = {Start: wall(info.event.startStr), End: wall(info.event.endStr)};
+        if (info.newResource) {
+          changes.Employee = Number(info.newResource.id);
+        }
+        moveEntry(ctx, info, changes);
       },
       eventResize: function (info) {
         moveEntry(ctx, info, {Start: wall(info.event.startStr), End: wall(info.event.endStr)});

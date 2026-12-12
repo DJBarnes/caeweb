@@ -44,8 +44,8 @@ EmployeeApp.module('AdminScheduleTab', function (AdminScheduleTab, App, Backbone
         AdminScheduleTab.employeeFilter.splice(empIndex,1);
       }
 
-      //Reload the shifts so only the toggled on employees are shown.
-      AdminScheduleTab.schedule.calendar.refetchEvents();
+      //Reload the employee columns so only the toggled on employees are shown.
+      AdminScheduleTab.schedule.refreshPeople();
     }
     
   });
