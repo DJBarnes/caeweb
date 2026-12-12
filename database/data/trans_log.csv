@@ -1,0 +1,9 @@
+id,username,itemname,action,created_at,updated_at
+1,"Admin1 Sample","Paper White 8.5 X 11","Quantity Adjusted by 2","2015-05-19 13:57:35","2015-05-19 13:57:35"
+2,"Admin1 Sample",Pens,"Quantity of 3 On Order From Placed Order","2015-05-19 13:57:46","2015-05-19 13:57:46"
+3,"Admin1 Sample","Paper White 8.5 X 11","Quantity of 23 On Order From Placed Order","2015-05-19 13:57:46","2015-05-19 13:57:46"
+4,"Admin1 Sample","Paper White 8.5 X 11","Quantity of 23 Added From Received Order","2015-05-19 13:58:11","2015-05-19 13:58:11"
+5,"Admin1 Sample",Pens,"Quantity of 3 Added From Received Order","2015-05-19 13:58:11","2015-05-19 13:58:11"
+6,"Admin1 Sample","Paper White 8.5 X 11","Quantity Adjusted by 2","2017-01-23 19:50:40","2017-01-23 19:50:40"
+7,"Admin1 Sample","Paper White 8.5 X 11","Quantity Adjusted by 2","2017-04-03 12:36:24","2017-04-03 12:36:24"
+8,"Admin1 Sample","Paper White 8.5 X 11","Quantity Adjusted by 1","2017-11-30 15:48:45","2017-11-30 15:48:45"

@@ -1,0 +1,8 @@
+id,name,description,quantity,vendor_id,email_threshold,item_url,on_order_quantity,active,created_at,updated_at
+1,"Paper White 8.5 X 11","Paper for the printers",45,1,5,http://www.officedepot.com,2,1,"2014-12-09 22:58:57","2017-11-30 15:48:43"
+2,Pens,"Pens to write with",23,1,5,http://www.officedepot.com,3,1,"2014-12-09 22:58:57","2017-04-03 12:37:00"
+3,Staples,"Staples for the automatic stapler",40,1,5,http://www.officedepot.com,0,1,"2014-12-09 22:58:57","2014-12-09 22:58:57"
+4,"Black Toner","Black toner for CAE X and Y",10,2,5,http://www.konica-minolta.com,0,1,"2014-12-09 22:58:57","2014-12-09 22:58:57"
+5,"Magenta Toner","Magenta toner for CAE X and Y",6,2,5,http://www.konica-minolta.com,0,1,"2014-12-09 22:58:57","2017-04-03 12:40:06"
+6,"Yellow Toner","Yellow toner for CAE X and Y",5,2,5,http://www.konica-minolta.com,0,1,"2014-12-09 22:58:57","2014-12-09 22:58:57"
+7,"Cyan Toner","Cyan toner for CAE X and Y",5,2,5,http://www.konica-minolta.com,0,1,"2014-12-09 22:58:57","2014-12-09 22:58:57"

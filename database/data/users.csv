@@ -1,0 +1,9 @@
+id,username,fullname,position_id,email,phone,schedule_color,acc_room,acc_avlog,acc_inv,acc_emp,acc_useradm,acc_crud_timesheet,acc_view_timesheet,acc_gen_timesheet,acc_crud_schedule,created_at,updated_at
+1,attendant1,"Attendant1 Sample",1,attendant2@sample.com,1111111111,#f700b5,1,1,1,1,0,0,0,0,0,,
+2,attendant2,"Attendant2 Sample",1,attendant1@sample.com,2222222222,#13f0b9,1,1,1,1,0,0,0,0,0,,
+3,admin1,"Admin1 Sample",2,admin1@sample.com,3333333333,#568BFC,1,1,1,1,1,1,1,1,1,,
+4,admin2,"Admin2 Sample",2,admin2@sample.com,4444444444,#f02213,1,1,1,1,1,1,1,1,1,,
+5,programmer1,"Programmer1 Sample",3,programmer2@sample.com,5555555555,#f73f31,1,1,1,1,1,1,1,1,1,,
+6,programmer2,"Programmer2 Sample",3,programmer1@sample.com,6666666666,#eaf20e,1,1,1,1,1,1,1,1,1,,
+7,director1,"Director1 Sample",4,director@sample.com,7777777777,#f02213,1,1,1,1,1,1,1,1,1,,
+8,building1,"Building Coordinator1 Sample",5,buildingcoordinator@sample.com,8888888888,#f02213,1,1,1,1,1,1,1,1,1,,

@@ -1,0 +1,8 @@
+id,room_name,message,username,created_at,updated_at
+1,C-122,"This is a test message1",testuser,"2014-12-09 22:58:57","2014-12-09 22:58:57"
+2,C-122,"This is a test message7",testuser,"2014-12-09 22:58:57","2014-12-09 22:58:57"
+3,D-109,"This is a test message2",testuser,"2014-12-09 22:58:57","2014-12-09 22:58:57"
+4,C-220,"This is a test message3",testuser,"2014-12-09 22:58:57","2014-12-09 22:58:57"
+5,C-227,"This is a test message4",testuser,"2014-12-09 22:58:57","2014-12-09 22:58:57"
+6,A-120,"This is a test message5",testuser,"2014-12-09 22:58:57","2014-12-09 22:58:57"
+7,C-208,"This is a test message6",testuser,"2014-12-09 22:58:57","2014-12-09 22:58:57"
