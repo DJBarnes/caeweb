@@ -27,8 +27,8 @@
   <!--Create other UserAdmin views for app -->
   <script src="/js/useradmin/views/userItemView.js"></script>
   <script src="/js/useradmin/views/userCollectionView.js"></script>
-  <script src="/js/useradmin/views/userAddModalView.js"></script>
   <script src="/js/useradmin/views/userDetailsModalView.js"></script>
+  <script src="/js/useradmin/views/userAddModalView.js"></script>
 
   <!--Define util for templates, and main to kick the main application off -->
   <script src="/js/useradmin/util.js"></script>

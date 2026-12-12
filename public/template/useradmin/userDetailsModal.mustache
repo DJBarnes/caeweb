@@ -1,21 +1,37 @@
 <div class='div-table'>
   <div class="div-table-row">
-    <div class="div-table-col-label"><label>Unified Account:</label></div>
+    <div class="div-table-col-label"><label>Username:</label></div>
     <div class="div-table-col-data">
-      <input class="div-table-col-input" id='username' name='username' type='text' value='{{username}}' maxlength='15' />
+      <input class="div-table-col-input" id='username' name='username' type='text' value='{{username}}' maxlength='16' />
+    </div>
+  </div>
+  <div class="div-table-row">
+    <div class="div-table-col-label"><label>Full Name:</label></div>
+    <div class="div-table-col-data">
+      <input class="div-table-col-input" id='fullname' name='fullname' type='text' value='{{fullname}}' maxlength='40' />
+    </div>
+  </div>
+  <div class="div-table-row">
+    <div class="div-table-col-label"><label>Password:</label></div>
+    <div class="div-table-col-data">
+      <input class="div-table-col-input" id='password' name='password' type='password' autocomplete='new-password'
+             placeholder='{{#if isNew}}At least 8 characters{{else}}Leave blank to keep{{/if}}' />
     </div>
   </div>
   <div class="div-table-row">
     <div class="div-table-col-label"><label>Position:</label></div>
     <div class="div-table-col-data" id='position'>
-      <!-- Hardcoded values in the meantime -->
       <select id="position-id" class="select-position-id">
-        <option value="1">Attendant</option>
-        <option value="2">Administrator</option>
-        <option value="3">Programmer</option>
-        <option value="4">Director</option>
-        <option value="5">Building Coordinator</option>
+        {{#each positions}}
+        <option value="{{id}}"{{#if selected}} selected{{/if}}>{{name}}</option>
+        {{/each}}
       </select>
+    </div>
+  </div>
+  <div class="div-table-row">
+    <div class="div-table-col-label"><label>Email:</label></div>
+    <div class="div-table-col-data">
+      <input class="div-table-col-input" id='email' name='email' type='email' value='{{email}}' maxlength='40' />
     </div>
   </div>
   <div class="div-table-row">
@@ -34,55 +50,55 @@
   <div class="div-table-row">
     <div class="div-table-col-label"><label>Room Scheduling:</label></div>
     <div class="div-table-col-data">
-      <input class="div-table-col-input" id='acc_room' name='acc_room' type='checkbox' value='{{acc_room}}'/>
+      <input class="div-table-col-input" id='acc_room' name='acc_room' type='checkbox'{{#if acc_room}} checked{{/if}}/>
     </div>
   </div>
   <div class="div-table-row">
     <div class="div-table-col-label"><label>Audio/Visual:</label></div>
     <div class="div-table-col-data">
-      <input class="div-table-col-input" id='acc_avlog' name='acc_avlog' type='checkbox' value='{{acc_avlog}}'/>
+      <input class="div-table-col-input" id='acc_avlog' name='acc_avlog' type='checkbox'{{#if acc_avlog}} checked{{/if}}/>
     </div>
   </div>
   <div class="div-table-row">
     <div class="div-table-col-label"><label>Inventory:</label></div>
     <div class="div-table-col-data">
-      <input class="div-table-col-input" id='acc_inv' name='acc_inv' type='checkbox' value='{{acc_inv}}'/>
+      <input class="div-table-col-input" id='acc_inv' name='acc_inv' type='checkbox'{{#if acc_inv}} checked{{/if}}/>
     </div>
   </div>
   <div class="div-table-row">
     <div class="div-table-col-label"><label>Employee:</label></div>
     <div class="div-table-col-data">
-      <input class="div-table-col-input" id='acc_emp' name='acc_emp' type='checkbox' value='{{acc_emp}}'/>
+      <input class="div-table-col-input" id='acc_emp' name='acc_emp' type='checkbox'{{#if acc_emp}} checked{{/if}}/>
     </div>
   </div>
   <div class="div-table-row">
     <div class="div-table-col-label"><label>User Admin:</label></div>
     <div class="div-table-col-data">
-      <input class="div-table-col-input" id='acc_useradm' name='acc_useradm' type='checkbox' value='{{acc_useradm}}'/>
+      <input class="div-table-col-input" id='acc_useradm' name='acc_useradm' type='checkbox'{{#if acc_useradm}} checked{{/if}}/>
     </div>
   </div>
   <div class="div-table-row">
     <div class="div-table-col-label"><label>CRUD Timesheet:</label></div>
     <div class="div-table-col-data">
-      <input class="div-table-col-input" id='acc_crud_timesheet' name='acc_crud_timesheet' type='checkbox' value='{{acc_crud_timesheet}}'/>
+      <input class="div-table-col-input" id='acc_crud_timesheet' name='acc_crud_timesheet' type='checkbox'{{#if acc_crud_timesheet}} checked{{/if}}/>
     </div>
   </div>
   <div class="div-table-row">
     <div class="div-table-col-label"><label>View Timesheet:</label></div>
     <div class="div-table-col-data">
-      <input class="div-table-col-input" id='acc_view_timesheet' name='acc_view_timesheet' type='checkbox' value='{{acc_view_timesheet}}'/>
+      <input class="div-table-col-input" id='acc_view_timesheet' name='acc_view_timesheet' type='checkbox'{{#if acc_view_timesheet}} checked{{/if}}/>
     </div>
   </div>
   <div class="div-table-row">
     <div class="div-table-col-label"><label>Generate Timesheet:</label></div>
     <div class="div-table-col-data">
-      <input class="div-table-col-input" id='acc_gen_timesheet' name='acc_gen_timesheet' type='checkbox' value='{{acc_gen_timesheet}}'/>
+      <input class="div-table-col-input" id='acc_gen_timesheet' name='acc_gen_timesheet' type='checkbox'{{#if acc_gen_timesheet}} checked{{/if}}/>
     </div>
   </div>
   <div class="div-table-row">
     <div class="div-table-col-label"><label>CRUD Schedule:</label></div>
     <div class="div-table-col-data">
-      <input class="div-table-col-input" id='acc_crud_schedule' name='acc_crud_schedule' type='checkbox' value='{{acc_crud_schedule}}'/>
+      <input class="div-table-col-input" id='acc_crud_schedule' name='acc_crud_schedule' type='checkbox'{{#if acc_crud_schedule}} checked{{/if}}/>
     </div>
   </div>
   <div class="div-table-row">

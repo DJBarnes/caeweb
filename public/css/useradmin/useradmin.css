@@ -231,3 +231,26 @@ input {
   width:166px;
   height:34px;
 }
+
+/* The user form is taller than the other modals, so keep it on screen and let it scroll */
+#modalBox.modalBox {
+  top: 5%;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.div-table-col-input[type=checkbox] {
+  width: auto;
+}
+
+.color-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid #663300;
+  vertical-align: middle;
+}
+
+.itemRow {
+  cursor: pointer;
+}
