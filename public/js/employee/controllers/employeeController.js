@@ -14,23 +14,24 @@ EmployeeApp.module('EmployeeTab', function (EmployeeTab, App, Backbone, Marionet
     //and then display the tabs in the tabs section of the layout.
     _showViewableTabs : function(callback) {
       //If we don't already have the tab list
-      if (typeof(EmployeeApp.tabRow) === 'undefined') {
+      if (typeof(EmployeeApp.tabsCollection) === 'undefined') {
         //Make a new tab list collection
         EmployeeApp.tabsCollection = new EmployeeApp.EmployeeTab.ViewableTabCollection();
-        //fetch the data for the new tabs collection. Pass it a callback function, and the anonymous function to call on success
-        EmployeeApp.tabsCollection.fetch({callback: callback, success : function() {
-          //create a new tabsItemView with the collection of tabs
-          EmployeeApp.tabRow = new EmployeeApp.EmployeeTab.TabsItemView({collection:EmployeeApp.tabsCollection});
-          //show the tabs view
-          EmployeeApp.tabDiv.showChildView('tabsList', EmployeeApp.tabRow);
-          //call the passed in callback. *There may be a better way to do this that is less confusing.
-          callback();
+        //fetch the data for the new tabs collection, then show the tabs and call the passed in callback.
+        EmployeeApp.tabsCollection.fetch({success : function() {
+          EmployeeTab.EmployeeController._showTabRow(callback);
         }});
-      } else { //Already have the tabs collection, and view. No need to fetch again.
-        //show the tabs view, and call the callback
-        EmployeeApp.tabDiv.showChildView('tabsList', EmployeeApp.tabRow);
-        callback();
+      } else { //Already have the tabs collection. No need to fetch again.
+        EmployeeTab.EmployeeController._showTabRow(callback);
       }
+    },
+
+    //function to show the tabs in the tabs section of the layout. The view is made new each time: the
+    //old one was destroyed along with the old layout, and Marionette 4 can't show a destroyed view again.
+    _showTabRow : function(callback) {
+      EmployeeApp.tabRow = new EmployeeApp.EmployeeTab.TabsItemView({collection:EmployeeApp.tabsCollection});
+      EmployeeApp.tabDiv.showChildView('tabsList', EmployeeApp.tabRow);
+      callback();
     },
 
     //function to create a new user model, and fetch thier permissions
