@@ -87,7 +87,7 @@ class OrderController extends Controller
         }
 
         $order = $this->present($order);
-        $lines = ["Here is a list of items, quantities and associated URLs that need to be ordered.", '',
+        $lines = ['Here is a list of items, quantities and associated URLs that need to be ordered.', '',
             "Order Number: {$order['id']}", "Vendor Name: {$order['vendor_name']}", 'Items:'];
         foreach ($order['items'] as $line) {
             $url = Item::whereKey($line['item_id'])->value('item_url');

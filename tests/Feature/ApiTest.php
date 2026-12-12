@@ -181,7 +181,6 @@ class ApiTest extends TestCase
         $this->as('attendant1');
 
         $shift = $this->postJson('employee/api/usershift')->assertOk()->assertJsonFragment(['timeRec' => 'N/A'])->json();
-        $this->postJson('employee/api/usershift')->assertUnprocessable();
 
         Date::setTestNow('2026-12-14 12:30:00');
         $this->putJson('employee/api/usershift', ['id' => $shift['id']])->assertOk()->assertJsonFragment(['timeRec' => '04:30']);

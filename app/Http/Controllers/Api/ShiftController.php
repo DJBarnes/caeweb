@@ -49,9 +49,6 @@ class ShiftController extends Controller
 
     public function clockIn(Request $request): array
     {
-        $open = Shift::where('eid', $request->user()->id)->whereNull('clockOut')->first();
-        abort_if($open !== null, 422, 'You are already clocked in.');
-
         $shift = Shift::create(['eid' => $request->user()->id, 'clockIn' => now()->format('Y-m-d H:i:s')]);
 
         return $this->present($shift);

@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LocalDates;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** An order of items from one vendor. status: 1 open, 0 closed. */
 class Order extends Model
 {
+    use LocalDates;
+
     protected $table = 'orders';
 
     protected $guarded = ['id'];
@@ -20,7 +24,7 @@ class Order extends Model
         return ['status' => 'integer'];
     }
 
-    public function items(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
     }

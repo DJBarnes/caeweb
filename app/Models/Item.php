@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LocalDates;
 use Illuminate\Database\Eloquent\Model;
 
 /** An inventory item. Deleting one only sets active to false. */
 class Item extends Model
 {
+    use LocalDates;
+
     protected $table = 'item';
 
     protected $guarded = ['id'];

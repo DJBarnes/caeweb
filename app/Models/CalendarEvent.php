@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LocalDates;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -16,6 +17,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class CalendarEvent extends Model
 {
+    use LocalDates;
+
     /**
      * No mass-assignment guard: Eloquent caches a model's guardable columns
      * per class, which is wrong when one class serves seven tables (columns
