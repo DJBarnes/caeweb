@@ -1,0 +1,98 @@
+<form class="event-editor" onsubmit="return false;">
+  <table class="event-editor-table">
+    {{#if room}}
+    <tr>
+      <th><label for="ee-title">Title</label></th>
+      <td><input id="ee-title" name="Title" type="text" maxlength="255" value="{{Title}}" /></td>
+    </tr>
+    <tr>
+      <th><label for="ee-room">Room</label></th>
+      <td>
+        <select id="ee-room" name="RoomId">
+          {{#each rooms}}<option value="{{id}}"{{#if selected}} selected{{/if}}>{{name}}</option>{{/each}}
+        </select>
+      </td>
+    </tr>
+    <tr>
+      <th><label for="ee-type">Type</label></th>
+      <td>
+        <select id="ee-type" name="Attendee">
+          <option value="1"{{#if isClass}} selected{{/if}}>Class</option>
+          <option value="2"{{#unless isClass}} selected{{/unless}}>Event</option>
+        </select>
+      </td>
+    </tr>
+    <tr>
+      <th><label for="ee-host">Host</label></th>
+      <td><input id="ee-host" name="Host" type="text" maxlength="255" value="{{Host}}" /></td>
+    </tr>
+    {{/if}}
+    {{#if staff}}
+    <tr>
+      <th><label for="ee-employee">Employee</label></th>
+      <td>
+        <select id="ee-employee" name="Employee">
+          {{#each people}}<option value="{{id}}"{{#if selected}} selected{{/if}}>{{fullname}}</option>{{/each}}
+        </select>
+      </td>
+    </tr>
+    <tr>
+      <th><label for="ee-availability">Availability</label></th>
+      <td>
+        <select id="ee-availability" name="Availability">
+          <option value="0"{{#unless unavailable}} selected{{/unless}}>Scheduled</option>
+          <option value="1"{{#if unavailable}} selected{{/if}}>Unavailable</option>
+        </select>
+      </td>
+    </tr>
+    {{/if}}
+    <tr>
+      <th><label for="ee-start-date">Start</label></th>
+      <td>
+        <input id="ee-start-date" class="ee-date" type="text" value="{{startDate}}" size="10" />
+        <input id="ee-start-time" type="time" step="300" value="{{startTime}}" />
+      </td>
+    </tr>
+    <tr>
+      <th><label for="ee-end-date">End</label></th>
+      <td>
+        <input id="ee-end-date" class="ee-date" type="text" value="{{endDate}}" size="10"{{#if room}} disabled{{/if}} />
+        <input id="ee-end-time" type="time" step="300" value="{{endTime}}" />
+        {{#if staff}}<div class="ee-hint">A shift may end after midnight.</div>{{/if}}
+      </td>
+    </tr>
+    {{#unless occurrenceOnly}}
+    <tr>
+      <th><label for="ee-freq">Repeat</label></th>
+      <td>
+        <select id="ee-freq">
+          <option value="">Never</option>
+          <option value="DAILY">Daily</option>
+          <option value="WEEKLY">Weekly</option>
+          <option value="MONTHLY">Monthly</option>
+        </select>
+        <span class="ee-repeat">
+          every <input id="ee-interval" type="number" min="1" max="52" value="1" /> <span id="ee-unit">week(s)</span>
+        </span>
+      </td>
+    </tr>
+    <tr class="ee-repeat ee-weekly">
+      <th>On</th>
+      <td>
+        {{#each weekdays}}<label class="ee-day"><input type="checkbox" value="{{code}}" />{{label}}</label>{{/each}}
+      </td>
+    </tr>
+    <tr class="ee-repeat">
+      <th>Ends</th>
+      <td>
+        <label><input type="radio" name="ee-end" value="never" checked /> Never</label><br />
+        <label><input type="radio" name="ee-end" value="count" /> After</label>
+        <input id="ee-count" type="number" min="1" max="500" value="10" /> occurrences<br />
+        <label><input type="radio" name="ee-end" value="until" /> On</label>
+        <input id="ee-until" class="ee-date" type="text" size="10" value="{{defaultUntil}}" />
+      </td>
+    </tr>
+    {{/unless}}
+  </table>
+  <p class="ee-error"></p>
+</form>

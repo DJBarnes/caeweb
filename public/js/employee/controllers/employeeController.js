@@ -53,7 +53,7 @@ EmployeeApp.module('EmployeeTab', function (EmployeeTab, App, Backbone, Marionet
     //function to determine which version of the admin schedule to show based on user permission, and then show it.
     _showAdminSchedule : function() {
       //if user has crud capability on schedule, pass true as the second parameter to getAdminScheduleInfo, else pass false.
-      if (EmployeeApp.currentUser.get('acc_crud_schedule') === '1') {
+      if (EmployeeApp.currentUser.get('acc_crud_schedule') === true) {
         App.AdminScheduleTab.AdminScheduleController.getAdminScheduleInfo(App.AdminScheduleTab.AdminScheduleController.showAdminScheduleInfo, true);
       } else {
         App.AdminScheduleTab.AdminScheduleController.getAdminScheduleInfo(App.AdminScheduleTab.AdminScheduleController.showAdminScheduleInfo, false);
@@ -63,7 +63,7 @@ EmployeeApp.module('EmployeeTab', function (EmployeeTab, App, Backbone, Marionet
     //function to determine which version of the attendant schedule to show based on user permission, and then show it.
     _showAttendantSchedule : function() {
       //if user has crud capability on schedule, pass true as the second parameter to getAdminScheduleInfo, else pass false.
-      if (EmployeeApp.currentUser.get('acc_crud_schedule') === '1') {
+      if (EmployeeApp.currentUser.get('acc_crud_schedule') === true) {
         App.AttendantScheduleTab.AttendantScheduleController.getAttendantScheduleInfo(App.AttendantScheduleTab.AttendantScheduleController.showAttendantScheduleInfo, true);
       } else {
         App.AttendantScheduleTab.AttendantScheduleController.getAttendantScheduleInfo(App.AttendantScheduleTab.AttendantScheduleController.showAttendantScheduleInfo, false);
@@ -73,7 +73,7 @@ EmployeeApp.module('EmployeeTab', function (EmployeeTab, App, Backbone, Marionet
     //function to determine which version of the programmer schedule to show based on user permission, and then show it.
     _showProgrammerSchedule : function() {
       //if user has crud capability on schedule, pass true as the second parameter to getAdminScheduleInfo, else pass false.
-      if (EmployeeApp.currentUser.get('acc_crud_schedule') === '1') {
+      if (EmployeeApp.currentUser.get('acc_crud_schedule') === true) {
         App.ProgrammerScheduleTab.ProgrammerScheduleController.getProgrammerScheduleInfo(App.ProgrammerScheduleTab.ProgrammerScheduleController.showProgrammerScheduleInfo, true);
       } else {
         App.ProgrammerScheduleTab.ProgrammerScheduleController.getProgrammerScheduleInfo(App.ProgrammerScheduleTab.ProgrammerScheduleController.showProgrammerScheduleInfo, false);

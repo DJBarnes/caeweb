@@ -10,7 +10,7 @@
 
   
   
-  @include('layouts.partials.libraries', ['jqueryUi' => true])
+  @include('layouts.partials.libraries', ['jqueryUi' => true, 'scheduler' => true])
 
 
 

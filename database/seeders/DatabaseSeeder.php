@@ -9,8 +9,9 @@ use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 
 /**
- * Loads the demo data from database/data/*.csv (see SampleData). Every user
- * gets the demo password (config caeweb.demo_password).
+ * Loads the demo data from database/data/*.csv (see SampleData), then the
+ * demo calendars (DemoScheduleSeeder). Every user gets the demo password
+ * (config caeweb.demo_password).
  */
 class DatabaseSeeder extends Seeder
 {
@@ -22,6 +23,7 @@ class DatabaseSeeder extends Seeder
             foreach (array_keys(SampleData::TABLES) as $table) {
                 $this->loadCsv($table, $table === 'users' ? ['password' => $password] : []);
             }
+            $this->call(DemoScheduleSeeder::class);
         });
     }
 

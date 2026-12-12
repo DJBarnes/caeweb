@@ -10,7 +10,7 @@
 
 
 
-  @include('layouts.partials.libraries')
+  @include('layouts.partials.libraries', ['jqueryUi' => true, 'scheduler' => true])
 
 
   <!--Load Libs for application -->

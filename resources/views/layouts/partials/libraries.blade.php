@@ -16,3 +16,13 @@
   <script src="{{ asset('vendor/handlebars/handlebars.min.js') }}"></script>
   <script src="{{ asset('js/caeweb.js') }}"></script>
 @endif
+@if ($scheduler ?? false)
+  {{-- FullCalendar, in place of the Kendo UI Scheduler --}}
+  <link rel="stylesheet" href="{{ asset('vendor/fullcalendar/skeleton.css') }}" />
+  <link rel="stylesheet" href="{{ asset('vendor/fullcalendar/theme-classic.css') }}" />
+  <link rel="stylesheet" href="{{ asset('vendor/fullcalendar/palette-classic.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/scheduler.css') }}" />
+  <script src="{{ asset('vendor/fullcalendar/fullcalendar.js') }}"></script>
+  <script src="{{ asset('vendor/fullcalendar/theme-classic.js') }}"></script>
+  <script src="{{ asset('js/scheduler.js') }}"></script>
+@endif

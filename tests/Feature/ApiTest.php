@@ -71,7 +71,7 @@ class ApiTest extends TestCase
     {
         $this->as('attendant1');
         $this->getJson('useradmin/api/users')->assertForbidden();
-        $this->getJson('employee/api/attendantschedule')->assertOk();
+        $this->getJson('employee/api/attendantschedule?start=2030-01-06&end=2030-01-13')->assertOk();
         $this->postJson('employee/api/attendantschedule', $this->staffShift(1))->assertForbidden();
     }
 
@@ -81,7 +81,10 @@ class ApiTest extends TestCase
     {
         $this->as('attendant1');
         $this->getJson('roomschedule/api/classroom/rooms')->assertOk()->assertJsonFragment(['name' => 'C-122']);
-        $this->getJson('roomschedule/api/classroom')->assertOk()->assertJsonCount(2);
+        // The demo data has a Monday, Wednesday and Friday lecture in C-122.
+        $monday = Date::now()->startOfWeek()->addWeek()->toDateString();
+        $this->getJson("roomschedule/api/classroom?start={$monday}&end={$monday}T23:59:59")->assertOk()->assertJsonFragment(['Title' => 'CS 1110 Lecture']);
+        $this->getJson('roomschedule/api/classroom')->assertUnprocessable();
 
         $id = $this->postJson('roomschedule/api/classroom', [
             'RoomId' => 1, 'Title' => 'CS 1110 lab', 'Start' => '2026-12-14T09:00:00', 'End' => '2026-12-14T10:15:00',
@@ -108,11 +111,83 @@ class ApiTest extends TestCase
         $this->assertSame('2026-07-13 10:00:00', $summer->json('Start'));
     }
 
-    public function test_events_past_midnight_are_kept(): void
+    public function test_shifts_can_end_after_midnight_but_room_bookings_cannot(): void
+    {
+        $this->as('admin1');
+        $this->postJson('employee/api/attendantschedule', ['Employee' => 1, 'Title' => '', 'Start' => '2030-01-07T22:00:00', 'End' => '2030-01-08T01:30:00'])
+            ->assertCreated()->assertJsonFragment(['End' => '2030-01-08 01:30:00']);
+        $this->postJson('employee/api/attendantschedule', ['Employee' => 1, 'Title' => '', 'Start' => '2030-01-07T22:00:00', 'End' => '2030-01-09T01:30:00'])
+            ->assertUnprocessable();
+        $this->postJson('roomschedule/api/classroom', ['RoomId' => 1, 'Title' => 'Late', 'Start' => '2030-01-07T22:00:00', 'End' => '2030-01-08T01:30:00'])
+            ->assertUnprocessable();
+    }
+
+    /** The entries for one title in a calendar's listing. */
+    private function listing(string $url, string $start, string $end, string $title): array
+    {
+        $entries = $this->getJson("{$url}?start={$start}&end={$end}")->assertOk()->json();
+
+        return array_values(array_filter($entries, fn ($entry) => $entry['Title'] === $title));
+    }
+
+    public function test_the_listing_expands_repeating_events_into_occurrences(): void
     {
         $this->as('attendant1');
-        $this->postJson('roomschedule/api/classroom', ['RoomId' => 1, 'Title' => 'Late', 'Start' => '2026-12-14T22:00:00', 'End' => '2026-12-15T01:30:00'])
-            ->assertCreated()->assertJsonFragment(['End' => '2026-12-15 01:30:00']);
+        $this->postJson('roomschedule/api/classroom', ['RoomId' => 2, 'Title' => 'Lab', 'Start' => '2030-01-07T09:00:00', 'End' => '2030-01-07T10:00:00',
+            'RecurrenceRule' => 'FREQ=WEEKLY;BYDAY=MO,WE;COUNT=3'])->assertCreated();
+
+        $lab = $this->listing('roomschedule/api/classroom', '2030-01-06', '2030-01-20', 'Lab');
+        $this->assertSame(['2030-01-07 09:00:00', '2030-01-09 09:00:00', '2030-01-14 09:00:00'], array_column($lab, 'Start'));
+        $this->assertSame(['20300107T090000', '20300109T090000', '20300114T090000'], array_column($lab, 'occurrence'));
+        $this->assertSame('2030-01-07 09:00:00', $lab[2]['SeriesStart']);
+
+        // A range given with a time zone, as the calendar sends it.
+        $this->assertCount(1, $this->listing('roomschedule/api/classroom', '2030-01-09T00:00:00-05:00', '2030-01-10T00:00:00-05:00', 'Lab'));
+        // At most two months at a time.
+        $this->getJson('roomschedule/api/classroom?start=2030-01-01&end=2030-06-01')->assertUnprocessable();
+    }
+
+    public function test_one_occurrence_can_be_changed_or_deleted_on_its_own(): void
+    {
+        $this->as('attendant1');
+        $id = $this->postJson('roomschedule/api/classroom', ['RoomId' => 2, 'Title' => 'Lab', 'Start' => '2030-01-07T09:00:00', 'End' => '2030-01-07T10:00:00',
+            'RecurrenceRule' => 'FREQ=WEEKLY;BYDAY=MO'])->json('id');
+
+        // Move Jan 14 to 11:00 in another room, and delete Jan 21.
+        $this->postJson('roomschedule/api/classroom?occurrence=20300114T090000', ['RoomId' => 3, 'Title' => 'Lab', 'Start' => '2030-01-14T11:00:00',
+            'End' => '2030-01-14T12:00:00', 'RecurrenceId' => (string) $id, 'RecurrenceRule' => 'FREQ=WEEKLY;BYDAY=MO'])
+            ->assertCreated()->assertJsonFragment(['RecurrenceRule' => '', 'RecurrenceId' => (string) $id]);
+        $this->deleteJson("roomschedule/api/classroom/{$id}?occurrence=2030-01-21T09:00:00")->assertNoContent();
+
+        $lab = $this->listing('roomschedule/api/classroom', '2030-01-06', '2030-01-29', 'Lab');
+        $this->assertSame(['2030-01-07 09:00:00', '2030-01-14 11:00:00', '2030-01-28 09:00:00'], array_column($lab, 'Start'));
+        $this->assertSame([2, 3, 2], array_column($lab, 'RoomId'));
+
+        // Moving the whole series to 10:00 keeps those two weeks skipped.
+        $series = CalendarEvent::in('classrooms')->find($id);
+        $this->putJson("roomschedule/api/classroom/{$id}", ['RoomId' => 2, 'Title' => 'Lab', 'Start' => '2030-01-07T10:00:00', 'End' => '2030-01-07T11:00:00',
+            'RecurrenceRule' => 'FREQ=WEEKLY;BYDAY=MO', 'RecurrenceException' => $series->RecurrenceException])->assertOk();
+        $lab = $this->listing('roomschedule/api/classroom', '2030-01-06', '2030-01-29', 'Lab');
+        $this->assertSame(['2030-01-07 10:00:00', '2030-01-14 11:00:00', '2030-01-28 10:00:00'], array_column($lab, 'Start'));
+
+        // Deleting the series deletes the moved occurrence too.
+        $this->deleteJson("roomschedule/api/classroom/{$id}")->assertNoContent();
+        $this->assertSame([], $this->listing('roomschedule/api/classroom', '2030-01-06', '2030-01-29', 'Lab'));
+    }
+
+    public function test_overnight_shifts_keep_their_times_across_daylight_saving(): void
+    {
+        $this->as('admin1');
+        // Fridays 22:00-02:00. Daylight saving time ends on Sunday, November 3, 2030.
+        $this->postJson('employee/api/programmerschedule', ['Employee' => 5, 'Title' => 'Night', 'Start' => '2030-10-25T22:00:00',
+            'End' => '2030-10-26T02:00:00', 'RecurrenceRule' => 'FREQ=WEEKLY;BYDAY=FR'])->assertCreated();
+
+        $night = $this->listing('employee/api/programmerschedule', '2030-10-21', '2030-11-12', 'Night');
+        $this->assertSame(['2030-10-25 22:00:00', '2030-11-01 22:00:00', '2030-11-08 22:00:00'], array_column($night, 'Start'));
+        $this->assertSame(['2030-10-26 02:00:00', '2030-11-02 02:00:00', '2030-11-09 02:00:00'], array_column($night, 'End'));
+
+        // A shift that started the evening before still shows on the morning it ends.
+        $this->assertCount(1, $this->listing('employee/api/programmerschedule', '2030-11-02T00:00:00', '2030-11-03T00:00:00', 'Night'));
     }
 
     public function test_bad_events_are_refused(): void
@@ -128,6 +203,14 @@ class ApiTest extends TestCase
 
     // ---- Kiosk ------------------------------------------------------------------
 
+    /** The kiosk feed's entries for one title (the demo data has other bookings in C-122). */
+    private function kiosk(string $query, string $title): array
+    {
+        $events = $this->getJson("roomschedule/api/kiosk?{$query}")->assertOk()->json();
+
+        return array_values(array_filter($events, fn ($event) => $event['title'] === $title));
+    }
+
     public function test_the_kiosk_feed_is_public_and_expands_repeating_events(): void
     {
         CalendarEvent::in('classrooms')->create([
@@ -136,7 +219,7 @@ class ApiTest extends TestCase
             'RecurrenceRule' => 'FREQ=WEEKLY;BYDAY=MO', 'RecurrenceException' => '20261214T140000Z',
         ]);
 
-        $events = $this->getJson('roomschedule/api/kiosk?room=C-122&startdate=2026-12-07&enddate=2026-12-29')->assertOk()->json();
+        $events = $this->kiosk('room=C-122&startdate=2026-12-07&enddate=2026-12-29', 'Weekly lab');
 
         $this->assertSame(['2026-12-07 09:00:00', '2026-12-21 09:00:00', '2026-12-28 09:00:00'], array_column($events, 'start'));
         $this->assertSame('C-122', $events[0]['room']);
@@ -150,7 +233,7 @@ class ApiTest extends TestCase
         ]);
 
         // Daylight saving time ends on November 1, 2026.
-        $events = $this->getJson('roomschedule/api/kiosk?room=C-122&startdate=2026-10-26&enddate=2026-11-03')->json();
+        $events = $this->kiosk('room=C-122&startdate=2026-10-26&enddate=2026-11-03', 'Weekly');
 
         $this->assertSame(['2026-10-26 09:00:00', '2026-11-02 09:00:00'], array_column($events, 'start'));
     }

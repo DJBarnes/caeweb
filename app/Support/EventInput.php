@@ -13,22 +13,23 @@ use Carbon\CarbonImmutable;
  */
 class EventInput
 {
-    public static function rules(): array
+    /** Staff shifts have no title (the original's editor hid it); room bookings need one. */
+    public static function rules(bool $titleRequired = true): array
     {
         return [
-            'Title' => ['required', 'string', 'max:255'],
+            'Title' => [$titleRequired ? 'required' : 'nullable', 'string', 'max:255'],
             'Start' => ['required', 'date'],
             'End' => ['required', 'date', 'after:Start'],
             'RecurrenceId' => ['nullable', 'string', 'max:255'],
             'RecurrenceRule' => ['nullable', 'string', 'max:255', 'regex:/^(FREQ=[A-Z]+)(;[A-Z]+=[A-Z0-9,+\-]+)*$/'],
-            'RecurrenceException' => ['nullable', 'string', 'max:255'],
+            'RecurrenceException' => ['nullable', 'string', 'max:10000', 'regex:/^[0-9TZ;]*$/'],
         ];
     }
 
     public static function normalize(array $input): array
     {
         return [
-            'Title' => $input['Title'],
+            'Title' => $input['Title'] ?? '',
             'Start' => self::toEastern($input['Start']),
             'End' => self::toEastern($input['End']),
             'RecurrenceId' => $input['RecurrenceId'] ?? '',

@@ -6,7 +6,9 @@ namespace App\Support;
  * The demo data, kept as one CSV file per table in database/data/.
  *
  * It is the sample data from the original site (made-up users like admin1
- * and attendant1, and their schedules, shifts, inventory and logs).
+ * and attendant1, and their shifts, inventory and logs). The original's
+ * room and staff calendars only held a few test entries from 2016-2017, so
+ * DemoScheduleSeeder fills the calendars around the current week instead.
  * `php artisan data:export` writes the files from a MySQL/MariaDB copy of the
  * original database; DatabaseSeeder loads them. Passwords are not exported:
  * the seeder gives every user the demo password.
@@ -26,13 +28,6 @@ class SampleData
             'acc_view_timesheet', 'acc_gen_timesheet', 'acc_crud_schedule', 'created_at', 'updated_at'],
         'ceas_room_types' => ['id', 'name', 'created_at', 'updated_at'],
         'ceas_rooms' => ['id', 'name', 'capacity', 'type', 'created_at', 'updated_at'],
-        'classrooms' => self::ROOM_EVENT,
-        'computerclassrooms' => self::ROOM_EVENT,
-        'breakoutrooms' => self::ROOM_EVENT,
-        'specialrooms' => self::ROOM_EVENT,
-        'adminschedule' => self::STAFF_EVENT,
-        'attendantschedule' => self::STAFF_EVENT,
-        'programmerschedule' => self::STAFF_EVENT,
         'semester_start' => ['id', 'start_date', 'end_date', 'created_at', 'updated_at'],
         'shifts' => ['id', 'eid', 'clockIn', 'clockOut', 'created_at', 'updated_at'],
         'av_log' => ['id', 'room_name', 'message', 'username', 'created_at', 'updated_at'],
@@ -52,16 +47,7 @@ class SampleData
      */
     public const SKIP_ORPHANS = [
         'shifts' => ['eid', 'users'],
-        'adminschedule' => ['Employee', 'users'],
-        'attendantschedule' => ['Employee', 'users'],
-        'programmerschedule' => ['Employee', 'users'],
     ];
-
-    private const ROOM_EVENT = ['id', 'RoomId', 'Title', 'Start', 'End', 'Attendee', 'Host',
-        'RecurrenceId', 'RecurrenceRule', 'RecurrenceException', 'created_at', 'updated_at'];
-
-    private const STAFF_EVENT = ['id', 'Title', 'Availability', 'Start', 'End', 'Employee',
-        'RecurrenceId', 'RecurrenceRule', 'RecurrenceException', 'created_at', 'updated_at'];
 
     public static function path(string $table): string
     {

@@ -7,6 +7,7 @@ use App\Models\CalendarEvent;
 use App\Models\CeasRoom;
 use App\Support\Calendars;
 use App\Support\EventInput;
+use App\Support\EventStore;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -22,14 +23,15 @@ class RoomScheduleController extends Controller
         return CeasRoom::where('type', Calendars::ROOMS[$calendar][1] ?? abort(404))->orderBy('name')->get();
     }
 
-    public function index(string $calendar): Collection
+    /** The occurrences between ?start and ?end (see EventStore::list). */
+    public function index(Request $request, string $calendar): array
     {
-        return CalendarEvent::in(Calendars::roomTable($calendar))->orderBy('Start')->get();
+        return EventStore::list($request, Calendars::roomTable($calendar));
     }
 
     public function store(Request $request, string $calendar): JsonResponse
     {
-        $event = CalendarEvent::in(Calendars::roomTable($calendar))->create($this->validated($request, $calendar));
+        $event = EventStore::create($request, Calendars::roomTable($calendar), $this->validated($request, $calendar));
 
         return response()->json($event, 201);
     }
@@ -42,9 +44,10 @@ class RoomScheduleController extends Controller
         return $event;
     }
 
-    public function destroy(string $calendar, int $id): JsonResponse
+    /** ?occurrence deletes just that occurrence of a repeating event. */
+    public function destroy(Request $request, string $calendar, int $id): JsonResponse
     {
-        CalendarEvent::in(Calendars::roomTable($calendar))->findOrFail($id)->delete();
+        EventStore::delete($request, Calendars::roomTable($calendar), $id);
 
         return response()->json(null, 204);
     }
@@ -60,7 +63,11 @@ class RoomScheduleController extends Controller
         // The room must be one of this calendar's rooms.
         abort_unless(CeasRoom::whereKey($input['RoomId'])->where('type', Calendars::ROOMS[$calendar][1])->exists(), 422, 'Unknown room.');
 
-        return EventInput::normalize($input) + [
+        $event = EventInput::normalize($input);
+        // As in the original's event editor: a room booking starts and ends on the same day.
+        abort_if(substr($event['Start'], 0, 10) !== substr($event['End'], 0, 10), 422, 'A room booking must start and end on the same day.');
+
+        return $event + [
             'RoomId' => $input['RoomId'],
             'Attendee' => $input['Attendee'] ?? 0,
             'Host' => $input['Host'] ?? '',

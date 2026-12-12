@@ -1,0 +1,118 @@
+/* The room and staff calendars (FullCalendar), in the colors of the rest of the site */
+
+.room-toolbar {
+  text-align: left;
+  margin: 8px 0;
+}
+
+.room-toolbar button {
+  font-size: 14px;
+  border-radius: 6px;
+  background-color: #ebd29b;
+  border: 1px solid #663300;
+  color: #331900;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+.room-date-picker {
+  margin-left: 10px;
+  background-color: #ebd29b;
+  border: 1px solid #663300;
+}
+
+.room-date {
+  margin-left: 10px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.room-legend {
+  float: right;
+}
+
+.room-legend span {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin: 0 4px 0 12px;
+  border: 1px solid #663300;
+  vertical-align: middle;
+}
+
+.room-calendar, .scheduleSection {
+  background-color: #ffffff;
+  text-align: left;
+}
+
+.room-event {
+  font-size: 11px;
+  line-height: 1.2;
+  overflow: hidden;
+}
+
+.room-event-host {
+  font-style: italic;
+}
+
+.employee-template {
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* The add/edit dialog */
+.event-editor-table th {
+  text-align: right;
+  font-weight: normal;
+  padding-right: 8px;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+.event-editor-table td {
+  text-align: left;
+  padding-bottom: 4px;
+}
+
+.event-editor-table input[type=text]:not(.ee-date), .event-editor-table select {
+  width: 300px;
+}
+
+#ee-interval, #ee-count {
+  width: 50px;
+}
+
+.ee-day {
+  margin-right: 6px;
+  white-space: nowrap;
+}
+
+.ee-hint {
+  font-size: 11px;
+  color: #666666;
+}
+
+.ee-error {
+  color: #b00000;
+  white-space: pre-line;
+}
+
+/* FullCalendar's classic theme, in the site's browns and golds */
+:root {
+  --fc-classic-button: #ebd29b;
+  --fc-classic-button-border: #663300;
+  --fc-classic-button-strong: #d4b77d;
+  --fc-classic-button-strong-border: #663300;
+  --fc-classic-button-outline: #66330080;
+  --fc-classic-button-foreground: #331900;
+  --fc-classic-primary: #eeb111;
+  --fc-classic-primary-foreground: #331900;
+  --fc-classic-today: #ebd29b40;
+  --fc-classic-highlight: #ffcc6655;
+}
+
+.room-toolbar {
+  padding: 0 10px 0 4px;
+}

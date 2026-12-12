@@ -44,18 +44,8 @@ EmployeeApp.module('ProgrammerScheduleTab', function (ProgrammerScheduleTab, App
         ProgrammerScheduleTab.employeeFilter.splice(empIndex,1);
       }
 
-      //Use jQuery to get the scheduer
-      var scheduler = $("#scheduleSection").data("kendoScheduler");
-
-      //Access the second resource for the scheduler (employee) and apply the filter
-      scheduler.resources[1].dataSource.filter({
-        operator: function(employee) {
-          return $.inArray(employee.value.toString(), ProgrammerScheduleTab.employeeFilter) >= 0;
-        }
-      });
-
-      //re-render the schduler with the applied filter.
-      scheduler.view(scheduler.view().name);
+      //Reload the shifts so only the toggled on employees are shown.
+      ProgrammerScheduleTab.schedule.calendar.refetchEvents();
     }
     
   });

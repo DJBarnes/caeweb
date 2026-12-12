@@ -1,3 +1,0 @@
-id,RoomId,Title,Start,End,Attendee,Host,RecurrenceId,RecurrenceRule,RecurrenceException,created_at,updated_at
-1,1,"No title","2016-12-07 04:10:00","2016-12-07 05:40:00",1,,,,,2016-12-06,2016-12-06
-2,3,AAAA,"2017-11-08 05:00:00","2017-11-08 07:10:00",1,,,,,2017-11-08,2017-11-08
