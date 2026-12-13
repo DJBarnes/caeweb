@@ -33,7 +33,7 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            'serve' => false, // Nothing here is served or uploaded through the app.
             'throw' => false,
             'report' => false,
         ],
