@@ -1,0 +1,81 @@
+# CAE Web: nginx ("web") in front of PHP-FPM ("app"), with the SQLite
+# database in the "data" volume.
+#
+#   docker compose up -d --build     ->  http://127.0.0.1:${WEB_PORT:-8013}
+#
+# Settings come from .env (see .env.docker.example).
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+# app and scheduler run the same image. Both have the build settings, so
+# "docker compose up --build" builds it on a fresh machine instead of
+# trying to download an image called caeweb-app.
+x-php: &php
+  <<: *hardening
+  image: caeweb-app
+  build:
+    context: .
+    target: app
+  environment:
+    APP_KEY: ${APP_KEY:?Set APP_KEY in .env}
+    APP_URL: ${APP_URL:-http://localhost}
+    CAEWEB_DEMO_PASSWORD: ${CAEWEB_DEMO_PASSWORD:-password}
+    CAEWEB_NIGHTLY_RESET: ${CAEWEB_NIGHTLY_RESET:-false}
+  volumes:
+    - data:/data
+  # Laravel's caches. 82 is www-data in the Alpine images.
+  tmpfs:
+    - /var/www/html/storage:uid=82,gid=82
+    - /var/www/html/bootstrap/cache:uid=82,gid=82
+    - /tmp
+
+services:
+  app:
+    <<: *php
+    healthcheck:
+      test: ["CMD-SHELL", "SCRIPT_NAME=/ping SCRIPT_FILENAME=/ping REQUEST_METHOD=GET cgi-fcgi -bind -connect 127.0.0.1:9000 | grep -q pong"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 1s
+
+  # Runs scheduled tasks: the nightly reset, when CAEWEB_NIGHTLY_RESET=true.
+  scheduler:
+    <<: *php
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      app:
+        condition: service_healthy
+
+  web:
+    <<: *hardening
+    build:
+      context: .
+      target: web
+    image: caeweb-web
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8013}:80"
+    # nginx needs these to start as root and switch to its worker user.
+    cap_add: [CHOWN, SETUID, SETGID]
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    depends_on:
+      app:
+        condition: service_healthy
+
+  # Runs the test suite: docker compose run --rm test
+  test:
+    build:
+      context: .
+      target: test
+    profiles: ["test"]
+
+volumes:
+  data:
