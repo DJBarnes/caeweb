@@ -25,6 +25,7 @@ x-php: &php
     APP_URL: ${APP_URL:-http://localhost}
     CAEWEB_DEMO_PASSWORD: ${CAEWEB_DEMO_PASSWORD:-password}
     CAEWEB_NIGHTLY_RESET: ${CAEWEB_NIGHTLY_RESET:-false}
+    CAEWEB_RESET_TIME: ${CAEWEB_RESET_TIME:-03:00}
   volumes:
     - data:/data
   # Laravel's caches. 82 is www-data in the Alpine images.

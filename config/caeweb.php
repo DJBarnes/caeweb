@@ -8,7 +8,7 @@ return [
     'demo_password' => env('CAEWEB_DEMO_PASSWORD', 'password'),
 
     /*
-     * Reset the database to the demo data every night at 3:00, for a public
+     * Reset the database to the demo data every night (at reset_time), for a public
      * demo. See routes/console.php.
      */
     /*
@@ -18,4 +18,9 @@ return [
     'order_email' => env('CAEWEB_ORDER_EMAIL'),
 
     'nightly_reset' => (bool) env('CAEWEB_NIGHTLY_RESET', false),
+
+    /*
+     * When the nightly reset runs (24-hour HH:MM, in the app's time zone).
+     */
+    'reset_time' => env('CAEWEB_RESET_TIME', '03:00'),
 ];
